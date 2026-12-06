@@ -1,0 +1,7 @@
+# Requerimientos de uso - OpenShield Mask
+# Enlace: https://kage362.github.io/oPENmASK/
+
+- Un navegador web moderno con soporte para HTML5 Canvas (LibreWolf, Firefox, Brave, etc.)
+- Una foto o imagen local en tu dispositivo para censurar
+- Conexión a internet únicamente para abrir el enlace web (el procesamiento es 100 % offline)
+- Sin instalación de paquetes, librerías externas ni cuentas de usuario 
