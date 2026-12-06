@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenShield Mask</title>
+<style>
+:root{
+  --bg:#000000;--panel:#0d0d0d;--card:#161616;--raised:#1f1f1f;
+  --border:rgba(255,255,255,.14);--bhi:rgba(255,255,255,.28);
+  --accent:#5b8ff9;--accent2:#7eb0ff;
+  --btn-bg:rgba(255,255,255,.07);--btn-border:rgba(255,255,255,.18);--btn-text:#e0e0e0;
+  --apply-bg:rgba(255,255,255,.08);--apply-border:rgba(255,255,255,.22);--apply-text:#ffffff;
+  --ok:#3ecf7a;--t1:#ffffff;--t2:#888888;--t3:#444444;
+  --r4:4px;--r6:6px;--r8:8px;--tr:.14s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t1);height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-size:12px;-webkit-font-smoothing:antialiased}
+
+/* NAV */
+nav{height:42px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0}
+.logo{display:flex;align-items:center;gap:9px;user-select:none}
+.logo-mark{width:28px;height:28px;flex-shrink:0}
+.logo-text{font-size:12px;font-weight:600;color:var(--t1);letter-spacing:-.01em;line-height:1}
+.logo-text small{display:block;font-size:9px;font-weight:400;color:var(--t2);margin-top:1px}
+.pill{display:flex;align-items:center;gap:5px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500;background:rgba(62,207,122,.06);border:1px solid rgba(62,207,122,.13);color:var(--ok);white-space:nowrap}
+.pill-dot{width:5px;height:5px;border-radius:50%;background:var(--ok);flex-shrink:0}
+.gap{flex:1}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--r4);font-size:11px;font-weight:500;cursor:pointer;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(255,255,255,.65);transition:var(--tr);white-space:nowrap}
+.btn:hover:not(:disabled){border-color:rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.09)}
+.btn:disabled{opacity:.28;cursor:not-allowed}
+.btn-a{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn-a:hover:not(:disabled){filter:brightness(1.15);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 40%,transparent)}
+
+
+/* LAYOUT */
+#app{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+aside{width:210px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.s-scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:16px}
+.s-scroll::-webkit-scrollbar{display:none}
+.s-group{padding:13px 13px 0}
+.s-label{font-size:9px;font-weight:600;letter-spacing:.09em;color:rgba(255,255,255,.35);text-transform:uppercase;margin-bottom:9px}
+.sep{height:1px;background:rgba(255,255,255,.1);margin:12px 13px}
+
+/* Upload */
+#upload-zone{border:1px dashed var(--bhi);border-radius:var(--r6);padding:16px 10px;text-align:center;color:var(--t2);cursor:pointer;transition:var(--tr);background:var(--card)}
+#upload-zone:hover,#upload-zone.over{border-color:var(--accent);background:var(--btn-bg);color:var(--t1)}
+#upload-zone p{font-size:10px;line-height:1.6;margin-top:5px}
+#upload-zone strong{color:var(--accent)}
+#file-input{display:none}
+
+/* Censura card — profesional */
+.censor-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r6);overflow:hidden;margin-bottom:0}
+.censor-header{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--border)}
+.censor-icon{width:28px;height:28px;border-radius:5px;background:var(--btn-bg);border:1px solid var(--btn-border);display:grid;place-items:center;flex-shrink:0}
+.censor-info{flex:1}
+.censor-title{font-size:11px;font-weight:600;color:var(--t1);line-height:1}
+.censor-desc{font-size:9px;color:var(--t2);margin-top:2px}
+.censor-body{padding:10px 11px}
+.sl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.sl-row label{font-size:11px;color:var(--t2)}
+.sl-val{font-size:11px;color:var(--t1);font-variant-numeric:tabular-nums;background:var(--raised);border:1px solid var(--border);border-radius:3px;padding:1px 5px;min-width:28px;text-align:center}
+input[type=range]{width:100%;accent-color:var(--accent);height:3px}
+
+/* Campo xy */
+.field-row{display:flex;gap:5px;margin-bottom:7px}
+.fw{flex:1}
+.fw em{display:block;font-size:9px;font-style:normal;color:var(--t3);margin-bottom:2px}
+.field{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r4);padding:4px 7px;color:var(--t1);font-size:11px;font-variant-numeric:tabular-nums;outline:none;transition:var(--tr)}
+.field:focus{border-color:var(--accent)}
+
+/* Nudge */
+.nudge{display:grid;grid-template-columns:repeat(3,28px);grid-template-rows:repeat(3,24px);gap:3px;justify-content:center;margin-bottom:10px}
+.nb{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);border-radius:var(--r4);color:rgba(255,255,255,.7);display:grid;place-items:center;cursor:pointer;font-size:12px;transition:var(--tr);user-select:none}
+.nb:hover{border-color:rgba(255,255,255,.5);color:#fff;background:rgba(255,255,255,.1)}
+.nb:active{transform:scale(.88)}
+.nc{font-size:8px;color:rgba(255,255,255,.2);display:grid;place-items:center}
+
+/* Apply btn — usa variables de tema */
+.apply-btn{width:100%;padding:8px;background:var(--apply-bg);border:1px solid var(--apply-border);border-radius:var(--r4);color:var(--apply-text);font-size:11px;font-weight:600;cursor:pointer;transition:var(--tr);display:flex;align-items:center;justify-content:center;gap:7px}
+.apply-btn:hover:not(:disabled){filter:brightness(1.2);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 20%,transparent)}
+.apply-btn:disabled{opacity:.22;cursor:not-allowed}
+
+/* Transform row */
+.icon-row{display:flex;gap:4px}
+.icon-btn{flex:1;padding:6px 0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:var(--r4);color:rgba(255,255,255,.55);font-size:9px;cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:2px}
+.icon-btn svg{display:block}
+.icon-btn:hover:not(:disabled){border-color:rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.08)}
+.icon-btn:disabled{opacity:.18;cursor:not-allowed}
+
+/* CANVAS */
+#work{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+#work::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+#work::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(255,255,255,.025) 0%,transparent 70%);pointer-events:none}
+#c-wrap{position:relative;display:none;box-shadow:0 0 0 1px var(--border),0 8px 48px rgba(0,0,0,.8);border-radius:3px;overflow:hidden;max-width:calc(100vw - 240px);max-height:calc(100dvh - 72px)}
+#c-wrap.on{display:block}
+#main-c{display:block;max-width:100%;max-height:100%}
+#ov-c{position:absolute;inset:0;cursor:crosshair}
+#empty{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--t3);text-align:center;pointer-events:none}
+#empty p{font-size:11px;color:var(--t2);line-height:1.6;max-width:180px}
+
+/* ── THEME PANEL ── */
+#theme-panel{position:fixed;top:50px;right:14px;width:272px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 48px rgba(0,0,0,.8);z-index:200;display:none;flex-direction:column;overflow:hidden}
+#theme-panel.open{display:flex}
+.tp-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)}
+.tp-head-title{display:flex;align-items:center;gap:8px}
+.tp-head-title span{font-size:12px;font-weight:600;color:var(--t1)}
+.tp-close{background:none;border:none;color:var(--t2);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;border-radius:4px;transition:var(--tr)}
+.tp-close:hover{color:var(--t1);background:var(--raised)}
+.tp-body{padding:14px;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.tp-section-label{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin-bottom:8px}
+
+/* Paletas coordinadas */
+.palettes{display:flex;flex-direction:column;gap:6px}
+.palette-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;border:1.5px solid var(--border);cursor:pointer;transition:var(--tr)}
+.palette-row:hover{border-color:var(--bhi);background:var(--raised)}
+.palette-row.on{border-color:var(--accent)}
+.palette-swatches{display:flex;gap:3px}
+.pal-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+.palette-name{font-size:11px;color:var(--t2);flex:1;margin-left:4px;transition:var(--tr)}
+.palette-row:hover .palette-name,.palette-row.on .palette-name{color:var(--t1)}
+.palette-check{font-size:10px;color:var(--accent);opacity:0;transition:var(--tr)}
+.palette-row.on .palette-check{opacity:1}
+
+/* Custom color row */
+.custom-row{display:flex;align-items:center;gap:8px}
+.custom-row label{font-size:11px;color:var(--t2);flex:1}
+.cp-swatch{width:32px;height:24px;border-radius:var(--r4);border:1px solid var(--border);overflow:hidden;position:relative;cursor:pointer}
+.cp-swatch input[type=color]{position:absolute;inset:-4px;width:calc(100%+8px);height:calc(100%+8px);border:none;opacity:0;cursor:pointer}
+.cp-swatch-fill{position:absolute;inset:0;pointer-events:none;border-radius:3px}
+
+/* BG grid */
+.bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.bg-opt{padding:7px 4px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;font-size:9px;text-align:center;color:var(--t2);transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:4px}
+.bg-dot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.08)}
+.bg-opt:hover{border-color:var(--bhi);color:var(--t1)}
+.bg-opt.on{border-color:var(--accent);color:var(--accent)}
+
+/* FOOTER */
+footer{height:24px;display:flex;align-items:center;gap:14px;padding:0 13px;background:var(--panel);border-top:1px solid var(--border);font-size:10px;color:var(--t3);flex-shrink:0}
+footer b{color:var(--t2)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 28 28" fill="none">
+      <!-- cara contorno blanco -->
+      <rect x="4" y="3" width="20" height="22" rx="5" stroke="rgba(255,255,255,.85)" stroke-width="1.2"/>
+      <!-- cabello línea -->
+      <path d="M4 8.5h20" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+      <!-- ojos — barras de censura blancas -->
+      <rect x="6.5" y="11" width="5" height="2.8" rx=".8" fill="rgba(255,255,255,.9)"/>
+      <rect x="16.5" y="11" width="5" height="2.8" rx=".8" fill="rgba(255,255,255,.9)"/>
+      <!-- línea horizontal sobre ojos (efecto pixelado) -->
+      <line x1="6.5" y1="12.4" x2="11.5" y2="12.4" stroke="rgba(0,0,0,.35)" stroke-width=".9"/>
+      <line x1="16.5" y1="12.4" x2="21.5" y2="12.4" stroke="rgba(0,0,0,.35)" stroke-width=".9"/>
+      <!-- nariz -->
+      <path d="M13.5 15.5v1.8" stroke="rgba(255,255,255,.3)" stroke-width="1.1" stroke-linecap="round"/>
+      <!-- boca -->
+      <path d="M10.5 20c1 .8 2 1.1 3 1.1s2-.3 3-1.1" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+    <div class="logo-text">OpenShield Mask<small>OpenShield Foundation</small></div>
+  </div>
+  <div class="pill"><div class="pill-dot"></div>100% Local</div>
+  <div class="gap"></div>
+  <button class="btn" id="undo-btn" disabled>
+    <svg width="10" height="10" fill="none" viewBox="0 0 10 10"><path d="M1.5 4h3.8A2.7 2.7 0 1 1 5 9H3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1.5 4 3 2.5M1.5 4 3 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    Deshacer
+  </button>
+  <button class="btn btn-a" id="dl-btn" disabled>
+    <svg width="10" height="10" fill="none" viewBox="0 0 10 10"><path d="M5 1v6.5M2.5 5.5 5 8l2.5-2.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9h8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Exportar PNG
+  </button>
+</nav>
+
+<div id="app">
+  <aside>
+    <div class="s-scroll">
+
+      <!-- Imagen -->
+      <div class="s-group">
+        <div class="s-label">Imagen</div>
+        <div id="upload-zone">
+          <svg width="20" height="20" fill="none" viewBox="0 0 20 20" style="display:block;margin:0 auto;opacity:.3">
+            <rect x="1" y="1" width="18" height="18" rx="4" stroke="#fff" stroke-width="1"/>
+            <path d="M10 6v8M7 9l3-3 3 3" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <p>Arrastra o <strong>elige</strong><br>PNG · JPG · WEBP</p>
+        </div>
+        <input type="file" id="file-input" accept="image/*">
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Censura card -->
+      <div class="s-group">
+        <div class="s-label">Censura</div>
+        <div class="censor-card">
+          <div class="censor-header">
+            <div class="censor-icon">
+              <svg width="14" height="14" fill="none" viewBox="0 0 14 14">
+                <rect x=".5" y="3" width="13" height="8" rx="2" stroke="rgba(255,255,255,.6)" stroke-width="1.1"/>
+                <path d="M3 7h8" stroke="rgba(255,255,255,.6)" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M3 7h8" stroke="rgba(255,255,255,.3)" stroke-width="1.5" stroke-linecap="round" transform="translate(0 2)"/>
+              </svg>
+            </div>
+            <div class="censor-info">
+              <div class="censor-title">Pixelado</div>
+              <div class="censor-desc">Mosaico de colores originales</div>
+            </div>
+          </div>
+          <div class="censor-body">
+            <div class="sl-row">
+              <label>Tamaño de bloque</label>
+              <span class="sl-val" id="pix-val">28</span>
+            </div>
+            <input type="range" id="pix-slider" min="8" max="64" value="28" style="margin-bottom:10px">
+            <button class="apply-btn" id="apply-btn" disabled>
+              <svg width="12" height="12" fill="none" viewBox="0 0 12 12"><rect x=".5" y="2.5" width="11" height="7" rx="1.5" stroke="currentColor" stroke-width="1.1"/><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Aplicar censura
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Marco -->
+      <div class="s-group">
+        <div class="s-label">Marco de selección</div>
+        <div class="field-row">
+          <div class="fw"><em>X</em><input class="field" id="inp-x" type="number" min="0" value="40"></div>
+          <div class="fw"><em>Y</em><input class="field" id="inp-y" type="number" min="0" value="40"></div>
+        </div>
+        <div class="field-row">
+          <div class="fw"><em>W</em><input class="field" id="inp-w" type="number" min="4" value="160"></div>
+          <div class="fw"><em>H</em><input class="field" id="inp-h" type="number" min="4" value="100"></div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Ajuste fino -->
+      <div class="s-group">
+        <div class="s-label">Ajuste fino</div>
+        <div class="nudge">
+          <div></div><div class="nb" id="n-up">↑</div><div></div>
+          <div class="nb" id="n-left">←</div><div class="nc">px</div><div class="nb" id="n-right">→</div>
+          <div></div><div class="nb" id="n-down">↓</div><div></div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Transformar -->
+      <div class="s-group" style="padding-bottom:14px">
+        <div class="s-label">Transformar</div>
+        <div class="icon-row">
+          <button class="icon-btn" id="btn-r90" disabled>
+            <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M6.5 2a4.5 4.5 0 1 1-3.9 2.25" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M6.5 2 5.2.7M6.5 2 5.2 3.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            90°
+          </button>
+          <button class="icon-btn" id="btn-r180" disabled>
+            <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5a4.5 4.5 0 1 0 2.25-3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M6.5 11V6.5m0 0 2.3 2.3M6.5 6.5 4.2 8.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            180°
+          </button>
+          <button class="icon-btn" id="btn-fliph" disabled>
+            <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M6.5 2v9M4 4 1.5 6.5 4 9M9 4l2.5 2.5L9 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            ↔
+          </button>
+          <button class="icon-btn" id="btn-flipv" disabled>
+            <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M4 4 6.5 1.5 9 4M4 9l2.5 2.5L9 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            ↕
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <div id="work">
+    <div id="empty">
+      <svg width="40" height="40" fill="none" viewBox="0 0 40 40" style="opacity:.15">
+        <rect x="1" y="1" width="38" height="38" rx="8" stroke="#fff" stroke-width="1"/>
+        <rect x="8" y="12" width="24" height="17" rx="3" stroke="#fff" stroke-width="1" stroke-dasharray="3 2.5"/>
+        <rect x="12" y="17" width="6" height="3" rx="1" fill="#fff"/>
+        <rect x="22" y="17" width="6" height="3" rx="1" fill="#fff"/>
+      </svg>
+      <p>Carga una imagen para comenzar</p>
+    </div>
+    <div id="c-wrap">
+      <canvas id="main-c"></canvas>
+      <canvas id="ov-c"></canvas>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span id="ft-size">—</span>
+  <span>Censuras: <b id="ft-count">0</b></span>
+  <span id="ft-sel" style="margin-left:auto"></span>
+</footer>
+
+<!-- THEME PANEL -->
+<div id="theme-panel">
+  <div class="tp-head">
+    <div class="tp-head-title">
+      <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="2.2" stroke="var(--t1)" stroke-width="1.2"/><path d="M6.5 1v1M6.5 11v1M1 6.5h1M11 6.5h1M2.8 2.8l.7.7M9.5 9.5l.7.7M9.5 2.8l-.7.7M3.5 9.5l-.7.7" stroke="var(--t1)" stroke-width="1.1" stroke-linecap="round"/></svg>
+      <span>Personalizar tema</span>
+    </div>
+    <button class="tp-close" id="tp-close">✕</button>
+  </div>
+  <div class="tp-body">
+
+    <!-- Paletas coordinadas -->
+    <div>
+      <div class="tp-section-label">Paletas de color</div>
+      <div class="palettes" id="palettes">
+        <!-- generadas por JS -->
+      </div>
+    </div>
+
+    <!-- Custom accent -->
+    <div>
+      <div class="tp-section-label">Color personalizado</div>
+      <div class="custom-row">
+        <label>Acento</label>
+        <div class="cp-swatch">
+          <div class="cp-swatch-fill" id="accent-fill" style="background:#5b8ff9"></div>
+          <input type="color" id="accent-pick" value="#5b8ff9">
+        </div>
+      </div>
+    </div>
+
+    <!-- Fondo -->
+    <div>
+      <div class="tp-section-label">Fondo de la app</div>
+      <div class="bg-grid" id="bg-presets">
+        <div class="bg-opt on" data-bg="dark"><div class="bg-dot" style="background:#000"></div><span>Negro</span></div>
+        <div class="bg-opt" data-bg="navy"><div class="bg-dot" style="background:#00020a"></div><span>Navy</span></div>
+        <div class="bg-opt" data-bg="gray"><div class="bg-dot" style="background:#0d0d0d"></div><span>Carbón</span></div>
+        <div class="bg-opt" data-bg="green"><div class="bg-dot" style="background:#000a04"></div><span>Bosque</span></div>
+        <div class="bg-opt" data-bg="purple"><div class="bg-dot" style="background:#060008"></div><span>Noche</span></div>
+        <div class="bg-opt" data-bg="warm"><div class="bg-dot" style="background:#080400"></div><span>Cálido</span></div>
+        <div class="bg-opt" data-bg="slate"><div class="bg-dot" style="background:#000308"></div><span>Pizarra</span></div>
+        <div class="bg-opt" data-bg="custom"><div class="bg-dot" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></div><span>Custom</span></div>
+      </div>
+      <div class="custom-row" style="margin-top:8px">
+        <label>Color de fondo</label>
+        <div class="cp-swatch">
+          <div class="cp-swatch-fill" id="bg-fill" style="background:#000000"></div>
+          <input type="color" id="bg-pick" value="#000000">
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const mainC=$('main-c'),ovC=$('ov-c');
+const ctx=mainC.getContext('2d',{willReadFrequently:true});
+const octx=ovC.getContext('2d');
+const S={img:null,history:[],pix:28,sel:{x:40,y:40,w:160,h:100},hasImg:false,count:0,scale:1,accentHex:'#5b8ff9'};
+
+// ── Upload ──
+$('upload-zone').onclick=()=>$('file-input').click();
+$('upload-zone').ondragover=e=>{e.preventDefault();$('upload-zone').classList.add('over')};
+$('upload-zone').ondragleave=()=>$('upload-zone').classList.remove('over');
+$('upload-zone').ondrop=e=>{e.preventDefault();$('upload-zone').classList.remove('over');loadF(e.dataTransfer.files[0])};
+$('file-input').onchange=()=>loadF($('file-input').files[0]);
+
+function loadF(f){
+  if(!f||!f.type.startsWith('image/')) return;
+  const url=URL.createObjectURL(f);
+  const img=new Image();
+  img.onload=()=>{
+    S.img=img;S.history=[];S.count=0;
+    fitC(img);ctx.drawImage(img,0,0);saveH();go();
+    $('ft-size').textContent=img.naturalWidth+' × '+img.naturalHeight;
+    URL.revokeObjectURL(url);
+  };
+  img.src=url;
+}
+
+function fitC(img){
+  const wr=$('work'),mw=wr.clientWidth-32,mh=wr.clientHeight-32;
+  const sc=Math.min(1,mw/img.naturalWidth,mh/img.naturalHeight);
+  S.scale=sc;
+  mainC.width=img.naturalWidth;mainC.height=img.naturalHeight;
+  const dw=Math.round(img.naturalWidth*sc)+'px',dh=Math.round(img.naturalHeight*sc)+'px';
+  mainC.style.width=dw;mainC.style.height=dh;
+  ovC.width=img.naturalWidth;ovC.height=img.naturalHeight;
+  ovC.style.width=dw;ovC.style.height=dh;
+  S.sel={x:40,y:40,w:Math.min(180,img.naturalWidth-50),h:Math.min(110,img.naturalHeight-50)};
+  sync();
+}
+
+function go(){
+  S.hasImg=true;
+  $('c-wrap').classList.add('on');$('empty').style.display='none';
+  $('apply-btn').disabled=false;$('dl-btn').disabled=false;
+  ['btn-r90','btn-r180','btn-fliph','btn-flipv'].forEach(id=>$(id).disabled=false);
+  updU();
+}
+
+// ── History ──
+function saveH(){S.history.push(ctx.getImageData(0,0,mainC.width,mainC.height));if(S.history.length>40)S.history.shift();updU()}
+function updU(){$('undo-btn').disabled=S.history.length<=1}
+$('undo-btn').onclick=undo;
+function undo(){
+  if(S.history.length<=1)return;
+  S.history.pop();ctx.putImageData(S.history[S.history.length-1],0,0);
+  S.count=Math.max(0,S.count-1);$('ft-count').textContent=S.count;updU();
+}
+
+// ── Overlay ──
+let tick=0;
+function drawOv(){
+  tick++;
+  const{x,y,w,h}=clamp();
+  const W=ovC.width,H=ovC.height;
+  octx.clearRect(0,0,W,H);
+  octx.fillStyle='rgba(0,0,0,0.5)';octx.fillRect(0,0,W,H);octx.clearRect(x,y,w,h);
+  const ac=S.accentHex;
+  octx.save();octx.strokeStyle=ac;octx.globalAlpha=.85;octx.lineWidth=1.4;
+  octx.setLineDash([5,4]);octx.lineDashOffset=-(tick*.18)%9;
+  octx.shadowColor=ac;octx.shadowBlur=7;
+  octx.strokeRect(x+.7,y+.7,w-1.4,h-1.4);octx.restore();
+  const cs=7;octx.fillStyle='#fff';octx.shadowColor=ac;octx.shadowBlur=5;
+  [[x,y],[x+w-cs,y],[x,y+h-cs],[x+w-cs,y+h-cs]].forEach(([cx,cy])=>octx.fillRect(cx,cy,cs,cs));
+  octx.shadowBlur=0;
+  const lbl=`${Math.round(w)} × ${Math.round(h)}`;
+  octx.font='bold 10px system-ui,sans-serif';
+  const tw=octx.measureText(lbl).width,lx=x,ly=y-18;
+  if(ly>2){
+    octx.fillStyle='rgba(7,9,14,.88)';
+    octx.beginPath();if(octx.roundRect)octx.roundRect(lx,ly,tw+10,15,3);else octx.rect(lx,ly,tw+10,15);octx.fill();
+    octx.fillStyle=ac;octx.fillText(lbl,lx+5,ly+10.5);
+  }
+  drawCross(x+w/2,y+h/2,Math.min(w,h)*.2);
+  $('ft-sel').textContent=`x:${Math.round(x)} y:${Math.round(y)}`;
+}
+
+function drawCross(cx,cy,r){
+  if(r<7)return;
+  octx.save();octx.fillStyle='rgba(255,255,255,.6)';
+  [[0,-1],[0,1],[-1,0],[1,0]].forEach(([dx,dy])=>{
+    const ax=cx+dx*r*.5,ay=cy+dy*r*.5;
+    octx.beginPath();octx.moveTo(ax-dy*r*.2,ay-dx*r*.2);octx.lineTo(ax+dx*r*.3,ay+dy*r*.3);octx.lineTo(ax+dy*r*.2,ay+dx*r*.2);octx.closePath();octx.fill();
+  });
+  octx.globalAlpha=.2;octx.strokeStyle='#fff';octx.lineWidth=.8;
+  octx.beginPath();octx.moveTo(cx-r*.85,cy);octx.lineTo(cx+r*.85,cy);octx.stroke();
+  octx.beginPath();octx.moveTo(cx,cy-r*.85);octx.lineTo(cx,cy+r*.85);octx.stroke();
+  octx.restore();
+}
+
+function clamp(){
+  const W=mainC.width,H=mainC.height;let{x,y,w,h}=S.sel;
+  w=Math.max(4,Math.min(w,W-x));h=Math.max(4,Math.min(h,H-y));
+  x=Math.max(0,Math.min(x,W-w));y=Math.max(0,Math.min(y,H-h));
+  return{x,y,w,h};
+}
+
+function sync(){
+  $('inp-x').value=Math.round(S.sel.x);$('inp-y').value=Math.round(S.sel.y);
+  $('inp-w').value=Math.round(S.sel.w);$('inp-h').value=Math.round(S.sel.h);
+}
+
+[$('inp-x'),$('inp-y'),$('inp-w'),$('inp-h')].forEach(inp=>inp.addEventListener('input',()=>{
+  S.sel.x=+$('inp-x').value||0;S.sel.y=+$('inp-y').value||0;
+  S.sel.w=+$('inp-w').value||10;S.sel.h=+$('inp-h').value||10;
+}));
+
+$('n-up').onclick=()=>{S.sel.y-=2;sync()};$('n-down').onclick=()=>{S.sel.y+=2;sync()};
+$('n-left').onclick=()=>{S.sel.x-=2;sync()};$('n-right').onclick=()=>{S.sel.x+=2;sync()};
+
+document.addEventListener('keydown',e=>{
+  if(!S.hasImg)return;if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
+  const st=e.shiftKey?10:2;
+  if(e.key==='ArrowUp'){e.preventDefault();S.sel.y-=st;sync()}
+  if(e.key==='ArrowDown'){e.preventDefault();S.sel.y+=st;sync()}
+  if(e.key==='ArrowLeft'){e.preventDefault();S.sel.x-=st;sync()}
+  if(e.key==='ArrowRight'){e.preventDefault();S.sel.x+=st;sync()}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}
+});
+
+$('pix-slider').oninput=()=>{S.pix=+$('pix-slider').value;$('pix-val').textContent=S.pix};
+
+// ── Drag ──
+let dtype=null,ds={};
+ovC.addEventListener('mousedown',mdown);
+window.addEventListener('mousemove',mmove);
+window.addEventListener('mouseup',mup);
+ovC.addEventListener('touchstart',e=>mdown(e.touches[0]),{passive:true});
+window.addEventListener('touchmove',e=>{if(dtype){e.preventDefault();mmove(e.touches[0])}},{passive:false});
+window.addEventListener('touchend',mup);
+
+function cxy(e){const r=ovC.getBoundingClientRect();return{x:(e.clientX-r.left)*ovC.width/r.width,y:(e.clientY-r.top)*ovC.height/r.height}}
+function hitZ(mx,my){
+  const{x,y,w,h}=clamp(),hs=14;
+  if(mx>=x&&mx<=x+hs&&my>=y&&my<=y+hs)return'nw';
+  if(mx>=x+w-hs&&mx<=x+w&&my>=y&&my<=y+hs)return'ne';
+  if(mx>=x&&mx<=x+hs&&my>=y+h-hs&&my<=y+h)return'sw';
+  if(mx>=x+w-hs&&mx<=x+w&&my>=y+h-hs&&my<=y+h)return'se';
+  if(mx>=x&&mx<=x+w&&my>=y&&my<=y+h)return'move';
+  return null;
+}
+ovC.addEventListener('mousemove',e=>{
+  if(dtype)return;const{x,y}=cxy(e),z=hitZ(x,y);
+  ovC.style.cursor=z==='move'?'grab':z==='nw'||z==='se'?'nwse-resize':z==='ne'||z==='sw'?'nesw-resize':'crosshair';
+});
+function mdown(e){
+  if(!S.hasImg)return;const{x,y}=cxy(e),z=hitZ(x,y);
+  if(!z){dtype='draw';ds={x,y};S.sel.x=x;S.sel.y=y;S.sel.w=1;S.sel.h=1;return}
+  dtype=z;ds={x,y,o:{...clamp()}};
+}
+function mmove(e){
+  if(!dtype||!S.hasImg)return;const{x,y}=cxy(e),dx=x-ds.x,dy=y-ds.y,o=ds.o||{};
+  const W=mainC.width,H=mainC.height;
+  if(dtype==='draw'){S.sel.x=Math.min(x,ds.x);S.sel.y=Math.min(y,ds.y);S.sel.w=Math.abs(x-ds.x);S.sel.h=Math.abs(y-ds.y)}
+  else if(dtype==='move'){S.sel.x=Math.max(0,Math.min(o.x+dx,W-o.w));S.sel.y=Math.max(0,Math.min(o.y+dy,H-o.h));S.sel.w=o.w;S.sel.h=o.h}
+  else if(dtype==='se'){S.sel.w=Math.max(10,o.w+dx);S.sel.h=Math.max(10,o.h+dy)}
+  else if(dtype==='nw'){S.sel.x=Math.min(o.x+dx,o.x+o.w-10);S.sel.y=Math.min(o.y+dy,o.y+o.h-10);S.sel.w=o.w-(S.sel.x-o.x);S.sel.h=o.h-(S.sel.y-o.y)}
+  else if(dtype==='ne'){S.sel.y=Math.min(o.y+dy,o.y+o.h-10);S.sel.w=Math.max(10,o.w+dx);S.sel.h=o.h-(S.sel.y-o.y)}
+  else if(dtype==='sw'){S.sel.x=Math.min(o.x+dx,o.x+o.w-10);S.sel.w=o.w-(S.sel.x-o.x);S.sel.h=Math.max(10,o.h+dy)}
+  sync();
+}
+function mup(){dtype=null;sync()}
+
+// ── Pixelado ──
+$('apply-btn').onclick=apply;
+function apply(){
+  if(!S.hasImg)return;const{x,y,w,h}=clamp();if(w<2||h<2)return;
+  const rx=Math.round(x),ry=Math.round(y),rw=Math.round(w),rh=Math.round(h);
+  const ps=S.pix;
+  const snap=ctx.getImageData(rx,ry,rw,rh);const sd=snap.data;
+  for(let r=0;r<Math.ceil(rh/ps);r++){
+    for(let c=0;c<Math.ceil(rw/ps);c++){
+      const bx=c*ps,by=r*ps,bw=Math.min(ps,rw-bx),bh2=Math.min(ps,rh-by);
+      if(bw<=0||bh2<=0)continue;
+      let R=0,G=0,B=0,n=0;
+      for(let dy=0;dy<bh2;dy++){for(let dx=0;dx<bw;dx++){const i=((by+dy)*rw+(bx+dx))*4;R+=sd[i];G+=sd[i+1];B+=sd[i+2];n++}}
+      ctx.fillStyle=`rgb(${R/n|0},${G/n|0},${B/n|0})`;ctx.fillRect(rx+bx,ry+by,bw,bh2);
+    }
+  }
+  saveH();S.count++;$('ft-count').textContent=S.count;
+}
+
+// ── Download ──
+$('dl-btn').onclick=()=>{
+  if(!S.hasImg)return;const a=document.createElement('a');
+  a.download='openshield-masked.png';a.href=mainC.toDataURL('image/png');a.click();
+};
+
+// ── Transformar ──
+function transformCanvas(mode){
+  if(!S.hasImg)return;
+  const W=mainC.width,H=mainC.height;
+  const tmp=document.createElement('canvas');
+  let nw=W,nh=H;if(mode==='r90')nw=H,nh=W;
+  tmp.width=nw;tmp.height=nh;
+  const tc=tmp.getContext('2d');tc.save();
+  if(mode==='r90'){tc.translate(nw,0);tc.rotate(Math.PI/2)}
+  else if(mode==='r180'){tc.translate(nw,nh);tc.rotate(Math.PI)}
+  else if(mode==='fliph'){tc.translate(nw,0);tc.scale(-1,1)}
+  else if(mode==='flipv'){tc.translate(0,nh);tc.scale(1,-1)}
+  tc.drawImage(mainC,0,0);tc.restore();
+  mainC.width=nw;mainC.height=nh;ovC.width=nw;ovC.height=nh;
+  const sc=Math.min(1,($('work').clientWidth-32)/nw,($('work').clientHeight-32)/nh);
+  S.scale=sc;const dw=Math.round(nw*sc)+'px',dh=Math.round(nh*sc)+'px';
+  mainC.style.width=dw;mainC.style.height=dh;ovC.style.width=dw;ovC.style.height=dh;
+  ctx.drawImage(tmp,0,0);S.sel.w=Math.min(S.sel.w,nw-S.sel.x);S.sel.h=Math.min(S.sel.h,nh-S.sel.y);
+  saveH();sync();
+}
+$('btn-r90').onclick=()=>transformCanvas('r90');$('btn-r180').onclick=()=>transformCanvas('r180');
+$('btn-fliph').onclick=()=>transformCanvas('fliph');$('btn-flipv').onclick=()=>transformCanvas('flipv');
+
+// ── THEME SYSTEM ──
+const PALETTES=[
+  {name:'Ocean Blue',  a:'#5b8ff9',a2:'#7eb0ff', btnBg:'rgba(91,143,249,.12)',btnBorder:'rgba(91,143,249,.3)',btnText:'#8ab4ff'},
+  {name:'Sunset',      a:'#f97b5b',a2:'#f9c05b', btnBg:'rgba(249,123,91,.12)',btnBorder:'rgba(249,192,91,.3)',btnText:'#f9b87a'},
+  {name:'Neon Green',  a:'#3ecf7a',a2:'#5bf9b0', btnBg:'rgba(62,207,122,.12)',btnBorder:'rgba(91,249,176,.3)',btnText:'#5be8a0'},
+  {name:'Purple Rain', a:'#c05bf9',a2:'#9b5bf9', btnBg:'rgba(192,91,249,.12)',btnBorder:'rgba(155,91,249,.3)',btnText:'#c88af9'},
+  {name:'Hot Pink',    a:'#f95b8e',a2:'#f95bca', btnBg:'rgba(249,91,142,.12)',btnBorder:'rgba(249,91,202,.3)',btnText:'#f98ab5'},
+  {name:'Cyber Cyan',  a:'#5bcff9',a2:'#5bf0f9', btnBg:'rgba(91,207,249,.12)',btnBorder:'rgba(91,240,249,.3)',btnText:'#7dd9f9'},
+  {name:'Gold Rush',   a:'#f9d05b',a2:'#f99f3b', btnBg:'rgba(249,208,91,.12)',btnBorder:'rgba(249,159,59,.3)',btnText:'#f9c06a'},
+  {name:'Cherry Red',  a:'#f95b5b',a2:'#f98b3b', btnBg:'rgba(249,91,91,.12)',btnBorder:'rgba(249,139,59,.3)',btnText:'#f98a7a'},
+  {name:'Mint',        a:'#5bf9d0',a2:'#5bf9a0', btnBg:'rgba(91,249,208,.12)',btnBorder:'rgba(91,249,160,.3)',btnText:'#7af9c8'},
+  {name:'Lavender',    a:'#a29bfe',a2:'#c05bf9', btnBg:'rgba(162,155,254,.12)',btnBorder:'rgba(192,91,249,.3)',btnText:'#b8b4fe'},
+  {name:'Mono',        a:'#ffffff',a2:'#aaaaaa', btnBg:'rgba(255,255,255,.08)',btnBorder:'rgba(255,255,255,.18)',btnText:'#cccccc'},
+  {name:'Copper',      a:'#e07d4a',a2:'#f9b05b', btnBg:'rgba(224,125,74,.12)',btnBorder:'rgba(249,176,91,.3)',btnText:'#e09a6a'},
+];
+
+const BG_THEMES={
+  dark:  {bg:'#000000',panel:'#0a0a0a',card:'#111111',raised:'#181818',border:'#222222',bhi:'#333333',t1:'#eeeeee',t2:'#666666',t3:'#333333'},
+  navy:  {bg:'#00020a',panel:'#040816',card:'#080f20',raised:'#0d162c',border:'#141f38',bhi:'#1e2e50',t1:'#dde4f8',t2:'#5570a0',t3:'#283550'},
+  gray:  {bg:'#0d0d0d',panel:'#141414',card:'#1a1a1a',raised:'#202020',border:'#282828',bhi:'#353535',t1:'#e8e8e8',t2:'#707070',t3:'#404040'},
+  green: {bg:'#000a04',panel:'#040e08',card:'#07140a',raised:'#0b1c10',border:'#102518',bhi:'#163320',t1:'#d0e8d8',t2:'#4a7055',t3:'#253830'},
+  purple:{bg:'#060008',panel:'#0c020f',card:'#120518',raised:'#190824',border:'#220e32',bhi:'#2e1444',t1:'#e8d5f8',t2:'#7050a0',t3:'#3c2660'},
+  warm:  {bg:'#080400',panel:'#100800',card:'#180c00',raised:'#201200',border:'#2a1800',bhi:'#382000',t1:'#f0e0cc',t2:'#806040',t3:'#503824'},
+  slate: {bg:'#000308',panel:'#040810',card:'#080f1a',raised:'#0c1522',border:'#12202e',bhi:'#1a2e42',t1:'#d0dced',t2:'#507090',t3:'#284060'},
+};
+
+// Build palette rows
+let activePaletteIdx=0;
+const palContainer=$('palettes');
+PALETTES.forEach((p,i)=>{
+  const row=document.createElement('div');
+  row.className='palette-row'+(i===0?' on':'');
+  row.innerHTML=`
+    <div class="palette-swatches">
+      <div class="pal-dot" style="background:${p.a}"></div>
+      <div class="pal-dot" style="background:${p.a2}"></div>
+    </div>
+    <span class="palette-name">${p.name}</span>
+    <span class="palette-check">✓</span>`;
+  row.onclick=()=>applyPalette(i);
+  palContainer.appendChild(row);
+});
+
+function applyPalette(i){
+  activePaletteIdx=i;
+  const p=PALETTES[i];
+  document.querySelectorAll('.palette-row').forEach((r,j)=>r.classList.toggle('on',j===i));
+  setAccent(p.a,p.a2,p.btnBg,p.btnBorder,p.btnText);
+}
+
+function setAccent(a,a2,bg,border,text){
+  S.accentHex=a;
+  const r=document.documentElement;
+  r.style.setProperty('--accent',a);
+  r.style.setProperty('--accent2',a2);
+  r.style.setProperty('--btn-bg',bg);
+  r.style.setProperty('--btn-border',border);
+  r.style.setProperty('--btn-text',text);
+  r.style.setProperty('--apply-bg',bg);
+  r.style.setProperty('--apply-border',border);
+  r.style.setProperty('--apply-text',text);
+  $('accent-fill').style.background=a;
+  $('accent-pick').value=a;
+}
+
+$('accent-pick').addEventListener('input',e=>{
+  const hex=e.target.value;
+  document.querySelectorAll('.palette-row').forEach(r=>r.classList.remove('on'));
+  setAccent(hex,hex,'rgba(0,0,0,.12)','rgba(255,255,255,.18)','#ccc');
+});
+
+function setBg(key,customHex){
+  document.querySelectorAll('#bg-presets .bg-opt').forEach(o=>o.classList.toggle('on',o.dataset.bg===key));
+  if(key==='custom'&&customHex){
+    document.documentElement.style.setProperty('--bg',customHex);
+    $('bg-fill').style.background=customHex;return;
+  }
+  const t=BG_THEMES[key]||BG_THEMES.dark;
+  const r=document.documentElement;
+  Object.entries(t).forEach(([k,v])=>r.style.setProperty('--'+k,v));
+  $('bg-fill').style.background=t.bg;$('bg-pick').value=t.bg;
+}
+document.querySelectorAll('#bg-presets .bg-opt').forEach(o=>o.addEventListener('click',()=>setBg(o.dataset.bg)));
+$('bg-pick').addEventListener('input',e=>{
+  setBg('custom',e.target.value);
+  document.querySelectorAll('#bg-presets .bg-opt').forEach(o=>o.classList.toggle('on',o.dataset.bg==='custom'));
+});
+
+// Theme panel — se abre desde sidebar (no hay botón en nav)
+const panel=$('theme-panel');
+$('tp-close').onclick=()=>panel.classList.remove('open');
+document.addEventListener('click',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target))panel.classList.remove('open')});
+
+// ── Loop ──
+(function loop(){if(S.hasImg)drawOv();requestAnimationFrame(loop)})();
+
+})();
+</script>
+</body>
+</html>
