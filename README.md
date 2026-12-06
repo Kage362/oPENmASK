@@ -21,9 +21,8 @@ La mayoría de los editores en línea suben tus fotos a servidores externos o ap
 
 No requiere instalación, servidores ni conexión a internet: solo 
  Carga tu imagen, selecciona las zonas privadas que quieres ocultar y descarga tu copia censurada en **PNG**.
-
----
-
+SOLO ir  esta pagina y subir tu imagen y probar la censura 
+---  https://kage362.github.io/oPENmASK/
 ## 🔒 Garantías de Privacidad
 
 | Característica | Estado |
